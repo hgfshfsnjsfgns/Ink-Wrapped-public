@@ -1,0 +1,113 @@
+/* =========================
+   globals.css — Ink Monochrome
+   ========================= */
+
+:root {
+  /* --- 1. Neutrals --- */
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+
+  /* --- 2. Ink Monochrome Palette --- */
+  --purple-200: #BB86FC; /* Light / Accent */
+  --purple-500: #6200EE; /* Primary / Brand */
+  --purple-700: #3700B3; /* Dark / Depth */
+
+  /* --- 3. Semantic Mapping --- */
+  --bg-primary: var(--color-black);
+  --text-primary: var(--color-white);
+  --text-secondary: var(--purple-200);
+  
+  --button-bg: var(--purple-500);
+  --button-text: var(--color-white);
+  
+  --card-bg: rgba(55, 0, 179, 0.2); /* Base Purple 700 with transparency */
+  --card-border: rgba(187, 134, 252, 0.3); /* Base Purple 200 with transparency */
+
+  /* Global Layout vars */
+  --container: 980px;
+}
+
+/* --- RESET & BASE --- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  /* Prevent bounce effect on mobile to keep "app" feel */
+  overscroll-behavior: none; 
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+    Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- MEDIA & CONTENT --- */
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--purple-200);
+  outline-offset: 2px;
+}
+
+/* --- GLOBAL UX --- */
+
+::selection {
+  background: var(--purple-500); /* Ink Brand Color */
+  color: var(--color-white);
+}
+
+/* Reduce motion preference */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- UTILITIES --- */
+
+/* Utility to ensure full height on mobile browsers */
+.h-dvh {
+  height: 100vh; /* Fallback */
+  height: 100dvh;
+}

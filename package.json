@@ -1,0 +1,45 @@
+{
+  "name": "wrap-ink",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@inkonchain/ink-kit": "^0.9.1",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.2",
+    "@tanstack/react-query": "^5.62.0",
+    "@vercel/analytics": "^1.6.1",
+    "@walletconnect/ethereum-provider": "^2.21.10",
+    "@web3modal/wagmi": "^5.1.11",
+    "canvas": "^3.2.0",
+    "canvas-confetti": "^1.9.4",
+    "confetti": "^3.0.1",
+    "ethers": "^6.16.0",
+    "html2canvas": "^1.4.1",
+    "lucide-react": "^0.468.0",
+    "next": "16.1.0",
+    "pinata": "^2.5.1",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "three": "^0.182.0",
+    "viem": "^2.21.53",
+    "wagmi": "^2.13.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20.17.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.16.0",
+    "eslint-config-next": "16.1.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.7.2"
+  }
+}
