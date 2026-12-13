@@ -384,6 +384,7 @@ function drawShare() {
     <div class="extras networks"><span>Also on</span><a data-action="telegram" href="https://t.me/share/url">Telegram</a><a data-action="farcaster" href="https://farcaster.xyz/~/compose">Farcaster</a></div>
     <label id="share-fallback" hidden>Recap link<input id="share-url" type="url" readonly></label>
     <label id="share-text-fallback" hidden>Your post<textarea id="share-text" rows="4" readonly></textarea></label>`;
+  aimShareLinks();
   void paintCard($('post-card'), 'landscape');
 }
 
@@ -704,6 +705,7 @@ function renderStory() {
     </dialog>`;
   const heading = story.querySelector('h1');
   heading.id = 'chapter-title'; heading.tabIndex = -1;
+  aimShareLinks();
   elapsed = 0; drawTabs();
   try { history.replaceState({ ...history.state, wrappedChapter: { address: report.address, id: chapter.id } }, ''); } catch {}
   syncPauseControl();
@@ -835,6 +837,7 @@ function showCards() {
   void paintCard($('mint-card'), 'nft', nftOptions());
   void paintCard($('post-card'), 'landscape');
   if ($('post-text')) $('post-text').textContent = postText();
+  aimShareLinks();
   // A phone only opens its share panel right after a tap, so the file is made ready first.
   if (canSend && ($('card-preview') || $('post-card')) && !edition.unverified) prepared = cardBlob(report, format, cardOptions()).catch(() => null);
 }
@@ -864,6 +867,15 @@ async function copyImage() {
 }
 
 const NETWORKS = { x: 'X', telegram: 'Telegram', farcaster: 'Farcaster' };
+/**
+ * Every share link on screen already points at its network's page with the post as it is now, like a plain link:
+ * the link that worked in the user's wallet ("Or post on x.com") had its address before the tap.
+ */
+function aimShareLinks() {
+  if (!report || !edition || !memory) return;
+  const text = postText(), targets = shareTargets(text, SITE), newTab = walletApp() || !coarse.matches;
+  for (const link of story.querySelectorAll('a[data-action="x"], a[data-action="telegram"], a[data-action="farcaster"]')) aimLink(link, targets[link.dataset.action].web, { newTab });
+}
 /**
  * Opens the post on a network: X gets the site, never the wallet or its recap; the post itself carries the figures.
  * The link gets its address during the tap and the browser follows it (see `aimLink`). In a wallet's browser the post
@@ -1044,7 +1056,7 @@ document.addEventListener('click', (event) => {
     case 'send': void sendCard(button); break;
     case 'copy-image': void copyImage(); break;
     case 'private': sfx.cue('tap'); setPrivate(!hidden); break;
-    case 'shuffle': line += 1; sfx.cue('tap'); $('post-text').textContent = postText(); break;
+    case 'shuffle': line += 1; sfx.cue('tap'); $('post-text').textContent = postText(); aimShareLinks(); break;
     case 'share-chapter': {
       const card = moments.find(item => item.id === (CARDS[chapters[step].id] ?? 'persona'));
       if (card && !edition.locked && card !== memory) { memory = card; line = 0; edition.setMoment(card.id); }

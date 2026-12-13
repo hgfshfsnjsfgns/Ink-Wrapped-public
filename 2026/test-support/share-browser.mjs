@@ -96,6 +96,9 @@ async function walletPhone(browser, name, label) {
     for (const [action, host, check] of checks) {
       const link = sheet.locator(`[data-action="${action}"]`);
       assert.equal(await link.evaluate(node => node.tagName), 'A');
+      // Like the link that worked in the wallet, it holds its whole address and opens a new tab before any tap.
+      assert.ok(check(new URL(await link.getAttribute('href'))), `${action} before the tap: ${await link.getAttribute('href')}`);
+      assert.equal(await link.getAttribute('target'), '_blank');
       const [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
       await tab.waitForURL(host);
       assert.ok(check(new URL(tab.url())), `${action}: ${tab.url()}`);
