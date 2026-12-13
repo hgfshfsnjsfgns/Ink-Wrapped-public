@@ -15,10 +15,13 @@ export function inWalletApp({ agent = '', coarse = false, ethereum = null } = {}
 const encode = encodeURIComponent;
 
 /** What precedes the link on the last line: whoever reads the post knows where to make their own. */
-export const CALL = 'Get yours 👉';
+export const CALL = 'Check yours 👇';
 
-/** The post with the link on its own last line: on X, in a copy, a phone's share panel or an app that takes one text. */
-export const withSite = (text, site = SITE_URL, call = CALL) => `${text}\n\n${call ? `${call} ` : ''}${site}`;
+/**
+ * The post with the call and the link last: on X, in a copy, a phone's share panel or an app that takes one text.
+ * A call that points down puts the link on the line below, as last year.
+ */
+export const withSite = (text, site = SITE_URL, call = CALL) => `${text}\n\n${call ? `${call}${call.endsWith('👇') ? '\n' : ' '}` : ''}${site}`;
 
 /**
  * The same post on each network: `web` opens a page, `app` opens the installed app. X gets the link inside the text,

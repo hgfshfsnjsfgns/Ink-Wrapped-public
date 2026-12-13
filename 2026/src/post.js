@@ -61,20 +61,20 @@ export function xLength(text) {
 }
 
 /**
- * What the person is proud of, first: their best ranks, then their type and figures that only go up (transactions,
- * active days, streak, volume or interest), one per line with an emoji. `level` takes the least telling lines out
- * when the post would be too long: 1 drops the streak, 2 the money, 3 the Nado and Tydro ranks.
- * Null when the recap is incomplete.
+ * Last year's post, which brought the mints: the title, then the rank and the figures one per line, each with its
+ * emoji. `level` takes the least telling lines out when the post would be too long: 1 drops the streak, 2 Tydro,
+ * 3 Nado, 4 the active days. Null when the recap is incomplete.
  */
 export function postSpecs(report, { nado = null, tydro = null, ranks = null } = {}, level = 0) {
   if (report.demo || !txCounted(report) || !(report.txCount > 0)) return null;
   const rank = rankOf(report), tx = report.txCount, days = report.activeDays, persona = personaOf(report);
-  const heads = [rank !== null ? `🏆 Top ${rank}% on @inkonchain in ${YEAR}` : `🗓️ My ${YEAR} on @inkonchain`,
-    level < 3 && proud(ranks?.nado) && `📈 Top ${ranks.nado}% on Nado`, level < 3 && proud(ranks?.tydro) && `🌊 Top ${ranks.tydro}% on Tydro`].filter(Boolean);
-  const figures = [`${TYPE_EMOJI[persona.id] ?? '✨'} ${persona.title}`, `⚡ ${number(tx)} ${tx === 1 ? 'tx' : 'txs'} · ${number(days)} active ${days === 1 ? 'day' : 'days'}`,
-    level < 1 && report.streak >= 3 && `🔥 ${report.streak}-day streak`,
-    level < 2 && (nado?.volume >= 1000 ? `💰 ${dollars(nado.volume)} traded on Nado` : tydro?.earned >= 1 && `💸 ${usd(tydro.earned)} earned on Tydro`)].filter(Boolean);
-  return `${heads.join('\n')}\n\n${figures.join('\n')}`;
+  const top = share => (proud(share) ? ` (Top ${share}%)` : '');
+  const nadoLine = nado?.volume >= 1000 ? `📈 Nado: ${dollars(nado.volume)} traded${top(ranks?.nado)}` : proud(ranks?.nado) ? `📈 Nado: Top ${ranks.nado}%` : '';
+  const tydroLine = tydro?.earned >= 1 ? `🌊 Tydro: ${usd(tydro.earned)} earned${top(ranks?.tydro)}` : proud(ranks?.tydro) ? `🌊 Tydro: Top ${ranks.tydro}%` : '';
+  const lines = [rank !== null ? `🏆 Rank: Top ${rank}% (${persona.title})` : `${TYPE_EMOJI[persona.id] ?? '✨'} ${persona.title}`,
+    `💸 ${number(tx)} ${tx === 1 ? 'Transaction' : 'Transactions'}`, level < 4 && `📅 ${number(days)} Active ${days === 1 ? 'day' : 'days'}`,
+    level < 1 && report.streak >= 3 && `🔥 ${report.streak}-day streak`, level < 3 && nadoLine, level < 2 && tydroLine].filter(Boolean);
+  return `My Ink Wrapped ${YEAR} ✍️\n\n${lines.join('\n')}`;
 }
 
 /**
@@ -86,16 +86,18 @@ export function causeLine({ minted = false, open = false } = {}) {
   return open ? '🎗️ 100% of mints go to St. Jude to fight childhood cancer' : '';
 }
 
-// The last line of every post (`withSite`): the call and the link, which X counts as 23.
-const LINK_ROOM = xLength(`\n\n${CALL} `) + 23;
+/** Last year's tags, kept: people search them. */
+export const HASHTAGS = '#INK #InkWrapped #Airdrop';
+// The last lines of every post (`withSite`): the call and the link, which X counts as 23.
+const LINK_ROOM = xLength(`\n\n${CALL}\n`) + 23;
 
 /**
- * Specs first, then the line for the card, then the cause; the link comes after (`withSite`). Kept short: under
- * `limit` as X counts it, link included. The card line goes first, then the least telling figures. The cause stays.
+ * Figures first, then the cause, then the tags; the call and the link come after (`withSite`). Under `limit` as X
+ * counts it, link included: the least telling figures go first. The cause stays. Without figures, the card's line.
  */
-export function postFor(report, line, { cause = '', limit = 240, nado = null, tydro = null, ranks = null } = {}) {
-  const tail = cause ? `\n\n${cause}` : '', options = { nado, tydro, ranks };
+export function postFor(report, line, { cause = '', limit = 275, nado = null, tydro = null, ranks = null } = {}) {
+  const tail = `${cause ? `\n\n${cause}` : ''}\n\n${HASHTAGS}`, options = { nado, tydro, ranks };
   const specs = level => postSpecs(report, options, level);
-  const choices = specs(0) ? [`${specs(0)}\n\n${line}${tail}`, ...[0, 1, 2, 3].map(level => `${specs(level)}${tail}`)] : [`${line}${tail}`, cause || line];
+  const choices = specs(0) ? [0, 1, 2, 3, 4].map(level => `${specs(level)}${tail}`) : [`${line}${tail}`, `${cause || line}\n\n${HASHTAGS}`];
   return choices.find(text => xLength(text) + LINK_ROOM <= limit) ?? choices.at(-1);
 }

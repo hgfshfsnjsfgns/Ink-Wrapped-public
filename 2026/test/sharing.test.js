@@ -68,38 +68,37 @@ test('posts fit on X with their link and never mention the address', () => {
   for (const moment of getMemories(report, { nado })) for (const line of postLines(report, moment, { nado, tydro })) assert.ok(line.length <= 200 && !/0x[0-9a-f]{4}/i.test(line) && !line.includes('undefined'), line);
   assert.match(postLines(report, { id: 'nado' }, { nado, tydro })[0], /Nado/);
   assert.equal(postLines({ ...report, txCount: 0, streak: 0, actions: [], tydro: null }, { id: 'persona', title: 'x' }).length, 1);
-  // X counts a link as 23 and an emoji as 2: every post, link line included, stays under 240.
+  // X counts a link as 23 and an emoji as 2: every post, link included, stays under 275.
   assert.equal(xLength('🎗️ Hi https://ink-wrapped.com/s/very-long-address'), 2 + 4 + 23);
   for (const minted of [true, false]) for (const moment of getMemories(report, { nado })) for (const line of postLines(report, moment, { nado, tydro, ranks: { nado: 0.5, tydro: 2 } })) {
     const post = withSite(postFor(report, line, { cause: causeLine({ minted, open: true }), nado, tydro, ranks: { nado: 0.5, tydro: 2 } }));
-    assert.ok(xLength(post) <= 240, post); assert.match(post, /🎗️ .*childhood cancer/); assert.match(post, /\n\nGet yours 👉 https:\/\/ink-wrapped\.com\/$/);
+    assert.ok(xLength(post) <= 275, post); assert.match(post, /🎗️ .*childhood cancer/); assert.match(post, /\n\n#INK #InkWrapped #Airdrop\n\nCheck yours 👇\nhttps:\/\/ink-wrapped\.com\/$/);
   }
   assert.match(postLines(report, { id: 'nado' }, { nado, tydro, ranks: { nado: 0.5 } })[0], /^Top 0\.5% of Nado points/);
   assert.match(postLines(report, { id: 'tydro' }, { nado, tydro, ranks: { tydro: 2 } })[0], /^Top 2% of Tydro points/);
   const specs = postSpecs(report);
-  assert.ok(specs && specs.includes('@inkonchain') && specs.includes('txs') && !/0x[0-9a-f]{4}/i.test(specs), specs);
-  // The post opens on what the person can be proud of, one line each with an emoji: ranks, then figures that only go up.
-  assert.match(specs, /^🏆 Top \d+(\.\d+)?% on @inkonchain in 2026\n\n📊 The Trader\n⚡ \d+ txs · \d+ active days\n🔥 \d+-day streak$/);
+  assert.ok(specs && !/0x[0-9a-f]{4}/i.test(specs), specs);
+  // Last year's post: the title, then the rank with the type and one figure a line, each with its emoji.
+  assert.match(specs, /^My Ink Wrapped 2026 ✍️\n\n🏆 Rank: Top \d+(\.\d+)?% \(The Trader\)\n💸 \d+ Transactions\n📅 \d+ Active days\n🔥 \d+-day streak$/);
   const proud = postSpecs(report, { nado, tydro, ranks: { nado: 0.5, tydro: 40 } });
-  assert.match(proud, /^🏆 Top \d+(\.\d+)?% on @inkonchain in 2026\n📈 Top 0\.5% on Nado\n\n📊 The Trader\n/); assert.doesNotMatch(proud, /Top 40%/);
-  assert.match(proud, /💰 \$[\d.]+K traded on Nado/); assert.equal(postSpecs(report, { ranks: { nado: null } }), specs);
-  assert.match(postSpecs({ ...report, txCount: 6, activeDays: 4, streak: 1, actions: [] }), /^.*\n\n💧 The First Drop\n⚡ 6 txs · 4 active days$/);
-  // Too long: the card line goes, then the streak, the money and the Nado and Tydro ranks. The cause stays.
+  assert.match(proud, /\n📈 Nado: \$[\d.]+K traded \(Top 0\.5%\)\n🌊 Tydro: \$[\d.,]+ earned$/); assert.doesNotMatch(proud, /Top 40%/);
+  assert.equal(postSpecs(report, { ranks: { nado: null } }), specs);
+  assert.match(postSpecs({ ...report, txCount: 6, activeDays: 4, streak: 1, actions: [] }), /\n💸 6 Transactions\n📅 4 Active days$/);
+  // Too long: the streak goes, then Tydro, Nado and the active days. The cause and the tags stay.
   const cause = causeLine({ open: true });
   assert.equal(cause, '🎗️ 100% of mints go to St. Jude to fight childhood cancer'); assert.equal(causeLine({ minted: true }), '🎗️ I donated to fight childhood cancer with St. Jude'); assert.equal(causeLine(), '');
-  assert.equal(postFor(report, 'Hello.', { cause }), `${specs}\n\nHello.\n\n${cause}`);
-  assert.equal(postFor(report, 'x'.repeat(400), { cause }), `${specs}\n\n${cause}`);
-  assert.equal(postFor(report, 'x'.repeat(400), { cause, limit: 150 }), `${postSpecs(report, {}, 1)}\n\n${cause}`);
-  assert.equal(postFor(report, 'x'.repeat(400), { cause, limit: 1 }), `${postSpecs(report, {}, 3)}\n\n${cause}`);
-  assert.equal(postFor({ ...report, txComplete: false }, 'Hello.', { cause }), `Hello.\n\n${cause}`);
-  assert.equal(postFor({ ...report, txComplete: false }, 'Hello.'), 'Hello.');
+  assert.equal(postFor(report, 'Hello.', { cause }), `${specs}\n\n${cause}\n\n#INK #InkWrapped #Airdrop`);
+  assert.equal(postFor(report, 'Hello.', { cause, limit: 220 }), `${postSpecs(report, {}, 1)}\n\n${cause}\n\n#INK #InkWrapped #Airdrop`);
+  assert.equal(postFor(report, 'Hello.', { cause, limit: 1 }), `${postSpecs(report, {}, 4)}\n\n${cause}\n\n#INK #InkWrapped #Airdrop`);
+  assert.equal(postFor({ ...report, txComplete: false }, 'Hello.', { cause }), `Hello.\n\n${cause}\n\n#INK #InkWrapped #Airdrop`);
+  assert.equal(postFor({ ...report, txComplete: false }, 'Hello.'), 'Hello.\n\n#INK #InkWrapped #Airdrop');
 });
 
 test('every post leads to the site, and wallet browsers get the apps', () => {
   const text = '🏆 Top 3% on @inkonchain in 2026\n\nThat’s my 2026. What’s yours? #1 & more';
   const targets = shareTargets(text);
   assert.equal(SITE_URL, 'https://ink-wrapped.com/');
-  assert.equal(withSite(text), `${text}\n\nGet yours 👉 https://ink-wrapped.com/`);
+  assert.equal(withSite(text), `${text}\n\nCheck yours 👇\nhttps://ink-wrapped.com/`);
   assert.equal(withSite(text, 'https://a.example/', 'See the proof 👉'), `${text}\n\nSee the proof 👉 https://a.example/`);
   // X: the link is the last line of the text, after the call, on the web page and in the app alike.
   const web = new URL(targets.x.web);

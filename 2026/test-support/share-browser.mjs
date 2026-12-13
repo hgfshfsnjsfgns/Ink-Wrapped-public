@@ -20,7 +20,7 @@ server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`, site = `${origin}/`;
 // Every post ends on the call and the link, on its own line.
-const full = text => `${text}\n\nGet yours 👉 ${site}`;
+const full = text => `${text}\n\nCheck yours 👇\n${site}`;
 const address = '0x0000000000000000000000000000000000c00027';
 const base = demoReport();
 const report = { ...base, address, demo: false, source: 'index', asOfBlock: 123456, gasWei: String(base.gasWei) };
@@ -83,7 +83,7 @@ async function walletIphone(browser) {
   const { context, page, errors, text, sheet } = await openSheet(browser, 'metamask-iphone');
   try {
     assert.match(await sheet.locator('.sheet-note').first().innerText(), /opens the X app/);
-    assert.equal(await sheet.locator('.post-site').innerText(), `Get yours 👉 ${new URL(site).host}`);
+    assert.equal(await sheet.locator('.post-site').innerText(), `Check yours 👇 ${new URL(site).host}`);
     for (const label of ['Copy post', 'Copy link']) assert.ok(await sheet.getByRole('button', { name: label }).isVisible(), label);
     for (const label of ['Telegram', 'Farcaster']) assert.ok(await sheet.getByRole('link', { name: label }).isVisible(), label);
     await shot(page, 'wallet-iphone');

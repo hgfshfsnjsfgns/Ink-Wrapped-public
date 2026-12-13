@@ -75,7 +75,7 @@ test('a wallet too busy to read in full keeps exact counts, an honest sample and
   const busy = readReport({ ...wire, txComplete: false, feeComplete: false, txExact: true, txSeen: actions.reduce((a, row) => a + row.count, 0), actions, hours }, address);
   assert.deepEqual(busy.actions, actions);
   assert.equal(rankOf(busy), rankOf({ ...demo, txComplete: true }));
-  assert.match(postSpecs(busy), /txs/);
+  assert.match(postSpecs(busy), /Transactions/);
   const chapters = buildChapters(busy);
   const ids = chapters.map(item => item.id);
   for (const id of ['city', 'day', 'chain', 'clock', 'mix', 'vinyl']) assert.ok(ids.includes(id), id);
