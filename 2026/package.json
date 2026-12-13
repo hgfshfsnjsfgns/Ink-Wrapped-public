@@ -1,0 +1,25 @@
+{
+  "name": "ink-wrapped-2026",
+  "version": "2026.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/http.mjs",
+    "test": "node --test",
+    "test:browser": "node test-support/giving-browser.mjs",
+    "build": "esbuild stage/index.js --bundle --format=esm --minify --target=es2022 --outfile=assets/stage.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "ethers": "6.17.0",
+    "sharp": "^0.35.6",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "playwright": "1.63.0"
+  },
+  "overrides": {
+    "ws": "^8.23.2"
+  }
+}

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev:2026": "npm --prefix 2026 start",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

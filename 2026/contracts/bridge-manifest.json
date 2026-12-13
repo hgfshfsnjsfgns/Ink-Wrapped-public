@@ -1,0 +1,19 @@
+{
+  "compiler": "0.8.35+commit.47b9dedd.Emscripten.clang",
+  "runtimeSha256": "cb91ef74393906d2f7ec8f4cbff0ab915e4684419bfc369c1fc9936b64e0b805",
+  "selectors": {
+    "ACROSS()": "07c00f8e",
+    "ETHEREUM()": "f7cdf47c",
+    "ETHEREUM_WETH()": "81614fb7",
+    "FEE_BPS()": "bf333f2c",
+    "INK_WETH()": "fa2b69ac",
+    "MAX_FEE_BPS()": "d55be8c6",
+    "MIN_SEND()": "af238981",
+    "SEND_AT()": "da899662",
+    "ST_JUDE()": "7ed9b3d6",
+    "flush()": "6b9f96ea",
+    "flushWithFee(uint256)": "d337f5e6",
+    "sendFromSelf()": "c73c9732",
+    "sentWei()": "54931ee8"
+  }
+}

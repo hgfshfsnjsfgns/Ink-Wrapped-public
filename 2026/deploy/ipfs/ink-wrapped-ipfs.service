@@ -1,0 +1,27 @@
+# Our own IPFS node: it keeps the NFT pictures and metadata, and serves them to the IPFS network in place of Pinata.
+# Its API and gateway listen on this machine only. Port 4001 is how other IPFS nodes and public gateways reach it.
+# This machine also runs Nabot: the node gets a bounded share of memory and processor.
+[Unit]
+Description=Ink Wrapped IPFS node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ink-ipfs
+Group=ink-ipfs
+Environment=IPFS_PATH=/var/lib/ink-ipfs
+ExecStart=/usr/local/bin/ipfs daemon --migrate=true
+Restart=on-failure
+RestartSec=10
+MemoryMax=1G
+CPUQuota=100%
+Nice=10
+LimitNOFILE=8192
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ink-ipfs
+
+[Install]
+WantedBy=multi-user.target

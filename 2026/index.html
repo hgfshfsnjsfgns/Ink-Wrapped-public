@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self' https://cdn.fontshare.com; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Enter a wallet address and watch its 2026 on the Ink blockchain as a story: transactions, favorite apps, tokens, NFTs and trading. Free, no sign-up. Every NFT mint helps St. Jude fight childhood cancer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ink Wrapped 2026">
+  <meta property="og:description" content="Your 2026 on Ink, as a story. Every mint helps St. Jude fight childhood cancer.">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="modulepreload" href="./assets/stage.js">
+  <link rel="icon" href="./assets/icon.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Ink Wrapped 2026: your year on Ink, as a story</title>
+  <script type="module" src="./src/app.js"></script>
+  <noscript><link rel="stylesheet" href="./nojs.css"></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6.22" result="blur"/><feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
+  <main id="main" tabindex="-1" data-chapter="landing" data-tone="light">
+    <div id="backdrop" aria-hidden="true"></div>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="flat" aria-hidden="true"></div>
+    <section id="landing" class="screen" aria-labelledby="page-title">
+      <div class="window" aria-hidden="true"></div>
+      <div class="panel">
+        <p class="edition"><img class="logo" src="./assets/logo.webp" alt="" width="40" height="40">Second edition</p>
+        <h1 id="page-title" tabindex="-1"><span>Ink Wrapped</span> <b>2026</b></h1>
+        <p class="sub">Your year on Ink, as a story.</p>
+        <form id="wallet-form" novalidate>
+          <label for="wallet" class="visually-hidden">Wallet address</label>
+          <div class="field goo"><input id="wallet" name="address" placeholder="Wallet address, 0x…" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-describedby="wallet-error" required>
+            <button class="button solid" type="submit">Unwrap</button></div>
+          <p id="wallet-error" class="form-error" role="alert" hidden></p>
+          <div class="connect-row" id="connect-row"><span class="hint">or</span><button type="button" class="button connect" data-action="connect-wallet"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h14V8H6.5A2.5 2.5 0 0 1 4 7.5Z"/><path d="M16.5 13.5h.01"/></svg>Connect wallet</button></div>
+        </form>
+      </div>
+      <div class="side">
+        <a class="wish" href="./donations"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500C9.500 18.500 3 14.500 3 8.800 3 5.800 5.200 4 7.500 4c2 0 3.500 1.200 4.500 3 1-1.800 2.500-3 4.500-3C18.800 4 21 5.800 21 8.800c0 5.700-6.500 9.700-9 11.700z"/></svg><span>This holiday season</span><strong>Mint your year. Help <b>St. Jude</b> fight childhood cancer.</strong><small>100% of mint fees go to St. Jude Children’s Research Hospital. <em class="mint-state">NFT mint soon.</em> <u>See all the proof</u></small></a>
+      </div>
+    </section>
+    <section id="loading" class="screen" aria-labelledby="loading-title" hidden>
+      <div class="window" aria-hidden="true"></div>
+      <div class="terminal">
+        <ol aria-hidden="true"><li data-step="rpc">Block</li><li data-step="index">History</li><li data-step="verify">Check</li><li data-step="done">Live</li></ol>
+        <img class="logo" src="./assets/logo.webp" alt="" width="30" height="30">
+        <h1 id="loading-title" tabindex="-1"><u>$</u> <i>ink</i> wrap <em id="load-wallet"></em></h1>
+        <p id="load-progress" role="status">Finding the latest block…</p>
+        <div class="load-bar" id="load-bar" aria-hidden="true"></div>
+        <button class="text-button" type="button" data-action="cancel">Cancel</button>
+      </div>
+    </section>
+    <section id="outcome" class="screen" aria-labelledby="outcome-title" hidden>
+      <div class="panel">
+        <p class="edition"><img class="logo" src="./assets/logo.webp" alt="" width="40" height="40"><span id="outcome-label"></span></p>
+        <h1 id="outcome-title" tabindex="-1"></h1>
+        <p id="outcome-message"></p>
+        <div class="actions">
+          <button id="retry" class="button solid" type="button" data-action="retry">Try again</button>
+          <button class="button" type="button" data-action="reset">Use another address</button>
+        </div>
+      </div>
+    </section>
+    <section id="story" aria-label="Ink Wrapped chapters" hidden></section>
+    <div id="veil" aria-hidden="true" hidden></div>
+    <canvas id="tide" aria-hidden="true" hidden></canvas>
+    <p class="visually-hidden" id="chapter-announcement" role="status"></p>
+  </main>
+  <dialog id="wallet-picker" aria-labelledby="picker-title"><header class="sheet-head"><h2 id="picker-title" tabindex="-1">Connect a wallet</h2><button class="icon-key" type="button" data-action="close-picker" aria-label="Close"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="sheet-scroll" id="picker-body"></div></dialog>
+  <noscript><p class="noscript">Enable JavaScript to generate your Ink Mainnet recap.</p></noscript>
+</body>
+</html>

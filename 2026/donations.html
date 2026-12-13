@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self' https://cdn.fontshare.com; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Every mint helps St. Jude fight childhood cancer. The fees go to St. Jude’s own wallet: see the address, the money and the code.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ink Wrapped: fight childhood cancer with St. Jude">
+  <meta property="og:description" content="Every mint helps St. Jude fight childhood cancer. The fees go to St. Jude’s own wallet: see the address, the money and the code.">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="icon" href="./assets/icon.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Fight childhood cancer with St. Jude · Ink Wrapped 2026</title>
+  <script type="module" src="./src/donations.js"></script>
+</head>
+<body class="doc">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6.22" result="blur"/><feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
+  <nav class="site-nav" aria-label="Ink Wrapped"><div class="goo"><a class="tag mark" href="./" aria-label="Ink Wrapped 2026"><img src="./assets/logo.webp" alt="" width="34" height="34"></a><a class="tag" href="./">Wrapped</a><a class="tag dark" href="./donations" aria-current="page">Donations</a></div></nav>
+  <main class="giving">
+    <section class="panel giving-about">
+      <h1>Fight childhood cancer</h1>
+      <p class="sub">This holiday season, 100% of mint fees go to St. Jude Children’s Research Hospital, which treats and researches childhood cancer. A contract sends the money. We never hold it, and we keep nothing.</p>
+      <nav class="jump" aria-label="On this page"><a href="#address">The address</a><a href="#proof">The money</a><a href="#donors">Top donors</a><a href="#code">The code</a><a href="#limits">Fees and limits</a></nav>
+      <dl id="totals" class="totals" hidden></dl>
+      <dl id="raised" class="totals" aria-label="Raised so far" hidden></dl>
+      <div class="checks"><h2>All the proof, in public</h2><ul id="proof-links"><li><a href="https://www.stjude.org/donate/crypto.html" target="_blank" rel="noopener">The address, on stjude.org ↗</a></li><li><a href="https://etherscan.io/address/0x92EE2370b56DC32794A6CD72585dC01d4288D314" target="_blank" rel="noopener">St. Jude’s wallet, on Etherscan ↗</a></li></ul></div>
+      <div class="goo"><a class="button solid" href="./">Get your Wrapped</a><button class="button" type="button" id="spread">Share</button></div>
+      <p id="notice" class="note-line" role="status"></p>
+      <p class="aside">Ink Wrapped is an independent project. St. Jude does not run or endorse it.</p>
+      <form id="add" class="add-form" novalidate hidden>
+        <label>Post link<input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/…/status/…" required></label>
+        <label>Amount in $, optional<input name="amount" inputmode="decimal" autocomplete="off" placeholder="250"></label>
+        <label>Charity, optional<select name="charity"><option value="0">None</option></select></label>
+        <label id="key-field">Key<input name="key" type="password" autocomplete="off" required></label>
+        <button class="button dark" type="submit">Add to the timeline</button>
+      </form>
+    </section>
+    <div class="giving-main">
+      <section class="panel proof" aria-labelledby="route-title">
+        <h2 id="route-title">Where your mint goes</h2>
+        <ol class="steps">
+          <li><b>You mint on Ink</b><p>Your whole payment goes to the donation contract, in the same transaction.</p></li>
+          <li><b>The contract sends it</b><p>When it holds 0.02 ETH, it sends everything to Ethereum by itself.</p></li>
+          <li><b>St. Jude receives ETH</b><p>In the wallet they publish on stjude.org.</p></li>
+        </ol>
+      </section>
+
+      <section id="address" class="panel proof" aria-labelledby="address-title">
+        <h2 id="address-title">Is it really St. Jude’s wallet?</h2>
+        <p class="proof-lead">Don’t take our word for it. This is the only address the contract can send to:</p>
+        <div class="wallet-line"><code id="jude">0x92EE2370b56DC32794A6CD72585dC01d4288D314</code><button type="button" class="tag" id="copy">Copy</button></div>
+        <ul class="proof-contracts">
+          <li id="check-page"><span class="check" aria-hidden="true">?</span><div><strong>St. Jude publishes it</strong><p>It is on their own crypto donation page, next to the name nft.stjude.eth. <a href="https://www.stjude.org/donate/crypto.html#:~:text=0x92EE2370b56DC32794A6CD72585dC01d4288D314" target="_blank" rel="noopener">Find it on stjude.org ↗</a></p><p class="proof-meta" data-state></p></div></li>
+          <li id="check-ens"><span class="check" aria-hidden="true">?</span><div><strong>Their name points to it</strong><p>On Ethereum, nft.stjude.eth leads to the same address. <a href="https://app.ens.domains/nft.stjude.eth" target="_blank" rel="noopener">Open it on ENS ↗</a></p><p class="proof-meta" data-state></p></div></li>
+          <li class="is-ok"><span class="check" aria-hidden="true">✓</span><div><strong>Archive.org has a copy</strong><p>The same page, saved on 8 December 2026, out of our reach. <a href="https://web.archive.org/web/20261208035536/https://www.stjude.org/donate/crypto.html" target="_blank" rel="noopener">See the copy ↗</a></p></div></li>
+          <li class="is-ok"><span class="check" aria-hidden="true">✓</span><div><strong>It is written in the contract</strong><p>Not in a setting someone could change: in the code itself. <a href="#code">Read the line</a></p></div></li>
+        </ul>
+        <p class="proof-detail"><a href="https://etherscan.io/address/0x92EE2370b56DC32794A6CD72585dC01d4288D314" target="_blank" rel="noopener">See this wallet on Etherscan ↗</a></p>
+      </section>
+
+      <section id="proof" class="panel proof" aria-labelledby="proof-title">
+        <header class="proof-head"><h2 id="proof-title">Follow the money</h2><p id="proof-checked" class="proof-meta"></p></header>
+        <p id="proof-lead" class="proof-lead">The mint is not open yet. From the first one, this part shows what was raised, what is waiting, and the transaction of every transfer to St. Jude.</p>
+        <div id="proof-live" hidden>
+          <dl id="proof-stats" class="proof-stats"></dl>
+          <div id="proof-waiting" class="proof-waiting"></div>
+          <h3>Every transfer</h3>
+          <ol id="proof-ledger" class="ledger"></ol>
+          <h3>The contracts</h3>
+          <ul id="proof-contracts" class="proof-contracts"></ul>
+        </div>
+        <p id="proof-error" class="proof-error" role="status" hidden></p>
+      </section>
+
+      <section id="donors" class="panel proof" aria-labelledby="donors-title">
+        <header class="proof-head"><h2 id="donors-title">Top donors</h2><p id="donors-checked" class="proof-meta"></p></header>
+        <p id="donors-lead" class="proof-lead">From the first mint, the wallets that gave the most show up here, read from Ink.</p>
+        <div id="donors-live" hidden>
+          <ol id="donors-top" class="donors"></ol>
+          <h3>Latest gifts</h3>
+          <ol id="donors-latest" class="ledger"></ol>
+        </div>
+        <p id="donors-error" class="proof-error" role="status" hidden></p>
+        <div class="donors-privacy">
+          <h3>Rather not be listed?</h3>
+          <p>Sign a message with the wallet that minted, and its name and links leave this board. Your gifts still count in the totals. Signing is free and moves no funds, and it works before you mint too. Like every transaction, the gift itself stays public on Ink.</p>
+          <div class="goo"><button class="button" type="button" id="donors-hide">Hide my wallet</button><button class="button" type="button" id="donors-show">Show it again</button></div>
+          <ul id="donors-wallets" class="donors-wallets" hidden></ul>
+          <p id="donors-notice" class="note-line" role="status"></p>
+        </div>
+        <p class="aside">We run this board. St. Jude does not run or endorse it, and it is not a list of St. Jude’s donors. Names are the ENS names wallets chose for themselves.</p>
+      </section>
+
+      <section id="code" class="panel proof" aria-labelledby="code-title">
+        <h2 id="code-title">The code, explained</h2>
+        <p class="proof-lead">These lines are copied from the two contracts. They decide where the money goes.</p>
+        <ol class="code-steps">
+          <li>
+            <h3>1. Every mint pays the donation contract</h3>
+            <p>All of your payment leaves at once. If it can’t be paid, the mint is cancelled and you only lose the gas.</p>
+            <pre data-source="InkWrapped2026.sol"><code>address wallet = donationWallet;
+emit DonationPaid(firstTokenId, quantity, msg.sender, wallet, msg.value);
+(bool paid,) = wallet.call{value: msg.value}("");
+if (!paid) revert PaymentFailed();</code></pre>
+          </li>
+          <li>
+            <h3>2. St. Jude’s address can’t be changed</h3>
+            <p>“constant” means it is part of the code. Nobody can edit it, us included.</p>
+            <pre data-source="InkDonationBridge.sol"><code>address public constant ST_JUDE = <mark>0x92EE2370b56DC32794A6CD72585dC01d4288D314</mark>;</code></pre>
+          </li>
+          <li>
+            <h3>3. It sends by itself at 0.02 ETH</h3>
+            <p>Below that, the money waits. The mint that reaches it starts the transfer. If the transfer fails, the mint still works and the money waits for the next one.</p>
+            <pre data-source="InkDonationBridge.sol"><code>uint256 public constant SEND_AT = 0.02 ether;
+…
+if (address(this).balance &lt; SEND_AT) return;
+…
+try this.sendFromSelf() {} catch { emit AutoSendFailed(address(this).balance); }</code></pre>
+          </li>
+          <li>
+            <h3>4. Everything goes to St. Jude</h3>
+            <p>The contract gives all it holds to Across, a bridge between networks, with St. Jude as the receiver on Ethereum.</p>
+            <pre data-source="InkDonationBridge.sol"><code>ACROSS.depositV3{value: amount}(
+    address(this), // gets it back if undelivered
+    <mark>ST_JUDE, // receives the money</mark>
+    address(INK_WETH),
+    ETHEREUM_WETH, // St. Jude receives it as ETH
+    amount, // all this contract holds
+    delivered, // what St. Jude gets, to the wei</code></pre>
+          </li>
+          <li>
+            <h3>5. Anyone can press send</h3>
+            <p>From 0.01 ETH, you can start the transfer yourself. It still only goes to St. Jude.</p>
+            <pre data-source="InkDonationBridge.sol"><code>function flush() external {
+    _send(FEE_BPS);
+}</code></pre>
+          </li>
+          <li>
+            <h3>6. What isn’t there</h3>
+            <p>The donation contract has no owner, no withdraw function and no setting. Read it whole and look for one.</p>
+            <p class="code-files"><a href="./contracts/InkDonationBridge.sol" target="_blank">InkDonationBridge.sol ↗</a><a href="./contracts/InkWrapped2026.sol" target="_blank">InkWrapped2026.sol ↗</a></p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="limits" class="panel proof" aria-labelledby="limits-title">
+        <h2 id="limits-title">Fees and limits</h2>
+        <ul class="limits">
+          <li><b>0.25% pays for the delivery.</b> The Across relayer keeps it. When Ethereum is busy, whoever presses send can raise it, up to 1%. You also pay gas on Ink to mint.</li>
+          <li><b>Across is run by others.</b> It is the one part we didn’t write, and its team can update it. If nobody delivers within 6 hours, Across returns the money to the contract, and it leaves again.</li>
+          <li><b>The last bit can wait.</b> Under 0.01 ETH, a transfer would cost too much. Anyone can send ETH to the contract to reach it.</li>
+          <li><b>We can close the mint, not touch the money.</b> If St. Jude ever changed wallets, we would close it and say so here.</li>
+          <li><b>No tax receipt.</b> The money arrives from a contract, so St. Jude can’t tell who minted.</li>
+        </ul>
+      </section>
+
+      <section class="panel proof last-year">
+        <h2>Last year was a hit</h2>
+        <p>Ink Wrapped 2025 went around the whole chain, and back.</p>
+        <dl class="totals"><div><dt>NFTs minted</dt><dd>1,963</dd></div><div><dt>collectors</dt><dd>1,893</dd></div><div><dt>posts on X</dt><dd>100s</dd></div></dl>
+        <a class="note-line" href="https://explorer.inkonchain.com/token/0x8eA015d2EFe5E7DaFac06d34d1F582cDbED9060A" target="_blank" rel="noopener">See the 2025 collection</a>
+      </section>
+
+      <section class="giving-feed" aria-labelledby="feed-title" hidden>
+        <h2 id="feed-title" class="feed-title">On X</h2>
+        <ol id="feed" class="feed" aria-busy="true"></ol>
+      </section>
+    </div>
+  </main>
+  <noscript><p class="noscript-note">The live numbers need JavaScript. The address, the code and the links above don’t.</p></noscript>
+</body>
+</html>

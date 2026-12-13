@@ -1,0 +1,2 @@
+/* Loaded only without JavaScript (<noscript> in index.html): the address form and the wallet button cannot work, so they give way to the banner. */
+#wallet-form, #connect-row { visibility: hidden; }

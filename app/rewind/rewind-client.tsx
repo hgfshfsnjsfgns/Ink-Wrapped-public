@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ethers } from "ethers";
 import { Input, Typography } from "@inkonchain/ink-kit";
 import { ChevronLeft, ChevronRight, Loader2, Volume2, VolumeX } from "lucide-react";
+import { bindStoryPlayer } from "./story-player.mjs";
 
 // --- DYNAMIC SLIDE IMPORT LOGIC ---
 type SlideComp = React.ComponentType<{ address: string }>;
@@ -174,7 +175,7 @@ function RewindPageInner() {
         width: "100vw",
         position: "relative",
         overflow: "hidden",
-        touchAction: "none",
+        touchAction: "pan-y pinch-zoom",
         background: "radial-gradient(ellipse at top, rgba(55, 0, 179, 0.3) 0%, #000000 85%)",
         backgroundColor: "#000000",
         margin: 0,
@@ -287,6 +288,28 @@ function RewindPageInner() {
           user-select: text;
         }
 
+        .story-key-controls button:not(:focus-visible) {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+
+        .story-key-controls button:focus-visible {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 45;
+          color: white;
+          background: #3700b3;
+          border: 0;
+          border-radius: 12px;
+          padding: 12px 20px;
+        }
+
         /* --- NAV BUTTONS --- */
         .nav-btn {
           display: none;
@@ -355,13 +378,13 @@ function RewindPageInner() {
         
         {/* DESKTOP NAV */}
         {hasValidAddress && currentStep > 1 && (
-          <button className="nav-btn left visible" onClick={handlePrev}>
+          <button className="nav-btn left visible" onClick={handlePrev} aria-label="Previous slide">
             <ChevronLeft size={32} />
           </button>
         )}
 
         {hasValidAddress && (
-          <button className="nav-btn right visible" onClick={handleNext}>
+          <button className="nav-btn right visible" onClick={handleNext} aria-label="Next slide">
             <ChevronRight size={32} />
           </button>
         )}
@@ -596,20 +619,17 @@ interface StoryPlayerProps {
 }
 
 function StoryPlayer({ address, step, slides, onNext, onPrev }: StoryPlayerProps) {
-  const [navEnabled, setNavEnabled] = React.useState(false);
-  
+  const surface = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    setNavEnabled(false);
-    const t = window.setTimeout(() => setNavEnabled(true), 400);
-    return () => window.clearTimeout(t);
-  }, [step]);
+    if (surface.current) return bindStoryPlayer(surface.current, { previous: onPrev, next: onNext });
+  }, [step, onPrev, onNext]);
 
   const slideIndex = step - 1;
   const Current = slides[slideIndex]?.Component || null;
 
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
-      <div style={{ flex: 1, position: "relative", width: "100%", height: "100%" }}>
+      <div ref={surface} style={{ flex: 1, position: "relative", width: "100%", height: "100%" }}>
         
         {Current ? (
           <div key={slideIndex} style={{ width: "100%", height: "100%" }}>
@@ -621,29 +641,9 @@ function StoryPlayer({ address, step, slides, onNext, onPrev }: StoryPlayerProps
           </div>
         )}
 
-        {/* INVISIBLE TAP ZONES */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 40,
-            display: "grid",
-            gridTemplateColumns: "1fr 2fr",
-            pointerEvents: navEnabled ? "auto" : "none",
-          }}
-        >
-          <button 
-            type="button" 
-            onClick={onPrev} 
-            style={{ background: "transparent", border: 0, cursor: "w-resize", outline: "none", height: "100%" }} 
-            aria-label="Previous Slide"
-          />
-          <button 
-            type="button" 
-            onClick={onNext} 
-            style={{ background: "transparent", border: 0, cursor: "e-resize", outline: "none", height: "100%" }} 
-            aria-label="Next Slide"
-          />
+        <div className="story-key-controls">
+          <button type="button" onClick={onPrev}>Previous slide</button>
+          <button type="button" onClick={onNext}>Next slide</button>
         </div>
       </div>
     </div>

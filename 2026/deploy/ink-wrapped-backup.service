@@ -1,0 +1,9 @@
+[Unit]
+Description=Ink Wrapped - sauvegarde des données (une archive par jour de la semaine)
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/bin/sh -c 'install -d -m 700 /var/backups/ink-wrapped && tar -czf /var/backups/ink-wrapped/ink-wrapped-$(date +%%a).tar.gz.tmp -C /var/lib/private ink-wrapped && mv -f /var/backups/ink-wrapped/ink-wrapped-$(date +%%a).tar.gz.tmp /var/backups/ink-wrapped/ink-wrapped-$(date +%%a).tar.gz'
+Nice=10
+IOSchedulingClass=idle

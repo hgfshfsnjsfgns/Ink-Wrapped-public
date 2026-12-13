@@ -1,0 +1,20 @@
+# Ink Wrapped. HTTPS only: port 80 stays free for the Nabot database certificate.
+ink-wrapped.com {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			disable_http_challenge
+		}
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	encode gzip
+	reverse_proxy 127.0.0.1:4176
+}
+
+www.ink-wrapped.com {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			disable_http_challenge
+		}
+	}
+	redir https://ink-wrapped.com{uri} permanent
+}

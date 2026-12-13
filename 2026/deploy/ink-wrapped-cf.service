@@ -1,0 +1,29 @@
+[Unit]
+Description=Ink Wrapped - tunnel Cloudflare pour ink-wrapped.com
+After=network-online.target ink-wrapped.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=tunnel-token:/etc/cloudflared/ink-wrapped.token
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20193 run --token-file ${CREDENTIALS_DIRECTORY}/tunnel-token
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+InaccessiblePaths=-/srv/perp-bot -/etc/nabots-cloudflared -/var/run/docker.sock -/run/docker.sock
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

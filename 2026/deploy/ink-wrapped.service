@@ -1,0 +1,44 @@
+[Unit]
+Description=Ink Wrapped 2026
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=ink-wrapped
+StateDirectoryMode=0700
+WorkingDirectory=/opt/ink-wrapped/current/2026
+Environment=NODE_ENV=production
+Environment=WRAPPED_PORT=4176
+Environment=WRAPPED_DATA_DIR=/var/lib/ink-wrapped
+Environment=INK_EXPLORER_API=https://inkexplorer.xyz
+Environment=NADO_EXPLORER_API=https://nadoexplorer.com
+Environment=INK_RPC=https://rpc-gel.inkonchain.com
+# WRAPPED_PUBLIC_ORIGIN lives here: the address used in share links.
+EnvironmentFile=-/etc/ink-wrapped.env
+ExecStart=/usr/bin/node server/http.mjs
+Restart=always
+RestartSec=3
+# This machine also runs Nabot: no access to its files, and a bounded share of its resources.
+InaccessiblePaths=-/srv/perp-bot -/etc/nabots-cloudflared -/var/run/docker.sock -/run/docker.sock
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+UMask=0077
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10 fc00::/7 fe80::/10
+MemoryMax=1G
+CPUQuota=150%
+CPUWeight=20
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target
