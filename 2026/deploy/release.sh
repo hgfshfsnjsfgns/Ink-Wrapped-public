@@ -11,6 +11,8 @@ SITE=${WRAPPED_SITE:-https://ink-wrapped.com}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 ssh_() { ssh -o BatchMode=yes -o ConnectTimeout=15 "$HOST" "$@"; }
+# A check that cannot connect retries, then answers 000 so the release goes back instead of stopping silently (set -e).
+check_() { curl -s -o /dev/null -w '%{http_code}' -m 20 --retry 3 --retry-all-errors --retry-delay 2 "$1" || true; }
 
 if [ -z "${SKIP_TESTS:-}" ]; then
   echo "· unit tests"
@@ -39,14 +41,14 @@ switch "releases/$R" || rollback "the service did not start"
 # The pages, every page module and the API answer; the mint is in the same state as before.
 sleep 2
 for path in / /2026/ /donations /robots.txt /sitemap.xml /api/health; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$SITE$path"); [ "$code" = 200 ] || rollback "$path answers $code"
+  code=$(check_ "$SITE$path"); [ "$code" = 200 ] || rollback "$path answers $code"
 done
 for file in $(grep -ohE "from '\./[a-z0-9-]+\.js'|import\('\./[a-z0-9-]+\.js'\)" 2026/src/*.js | grep -oE "[a-z0-9-]+\.js" | sort -u); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$SITE/src/$file"); [ "$code" = 200 ] || rollback "/src/$file answers $code"
+  code=$(check_ "$SITE/src/$file"); [ "$code" = 200 ] || rollback "/src/$file answers $code"
 done
-code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 -X POST -H 'content-type: text/plain;charset=UTF-8' --data "{\"session\":\"release${R//-/}\",\"events\":[{\"kind\":\"release.check\",\"level\":\"info\"}]}" "$SITE/api/log")
+code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 --retry 3 --retry-all-errors --retry-delay 2 -X POST -H 'content-type: text/plain;charset=UTF-8' --data "{\"session\":\"release${R//-/}\",\"events\":[{\"kind\":\"release.check\",\"level\":\"info\"}]}" "$SITE/api/log" || true)
 [ "$code" = 204 ] || rollback "/api/log answers $code"
-MINT_AFTER=$(curl -s -m 15 "$SITE/api/collectibles/config" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const c=JSON.parse(s);console.log(`${c.enabled}/${c.mintAvailable}`)}catch{console.log("?")}})')
+MINT_AFTER=$(curl -s -m 15 --retry 3 --retry-all-errors --retry-delay 2 "$SITE/api/collectibles/config" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const c=JSON.parse(s);console.log(`${c.enabled}/${c.mintAvailable}`)}catch{console.log("?")}})')
 [ "$MINT_AFTER" = "$MINT_BEFORE" ] || rollback "the mint went from $MINT_BEFORE to $MINT_AFTER"
 sleep 3; ssh_ "systemctl is-active --quiet ink-wrapped" || rollback "the service stopped after the checks"
 echo "✓ releases/$R is live (previous: $PREVIOUS). To go back: ssh $HOST 'cd /opt/ink-wrapped && ln -sfn $PREVIOUS current.new && mv -T current.new current && sudo systemctl restart ink-wrapped'"
