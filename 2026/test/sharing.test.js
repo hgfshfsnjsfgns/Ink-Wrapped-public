@@ -94,24 +94,23 @@ test('posts fit on X with their link and never mention the address', () => {
   assert.equal(postFor({ ...report, txComplete: false }, 'Hello.'), 'Hello.\n\n#INK #InkWrapped #Airdrop');
 });
 
-test('every post leads to the site, and wallet browsers get the apps', () => {
+test('every post leads to the site, through each network’s own page', () => {
   const text = '🏆 Top 3% on @inkonchain in 2026\n\nThat’s my 2026. What’s yours? #1 & more';
   const targets = shareTargets(text);
   assert.equal(SITE_URL, 'https://ink-wrapped.com/');
   assert.equal(withSite(text), `${text}\n\nCheck yours 👇\nhttps://ink-wrapped.com/`);
   assert.equal(withSite(text, 'https://a.example/', 'See the proof 👉'), `${text}\n\nSee the proof 👉 https://a.example/`);
-  // X: the link is the last line of the text, after the call, on the web page and in the app alike.
+  // X: the link is the last line of the text, after the call. Only web pages: a wallet's browser does not open app links.
   const web = new URL(targets.x.web);
   assert.equal(web.host, 'x.com'); assert.equal(web.searchParams.get('text'), withSite(text)); assert.equal(web.searchParams.get('url'), null);
-  assert.ok(targets.x.app.startsWith('twitter://post?message='));
-  assert.equal(decodeURIComponent(targets.x.app.slice('twitter://post?message='.length)), withSite(text));
-  for (const [name, link] of [['telegram web', targets.telegram.web], ['telegram app', targets.telegram.app], ['farcaster', targets.farcaster.web]]) {
+  assert.ok(Object.values(targets).every(target => Object.keys(target).join() === 'web'));
+  for (const [name, link] of [['telegram', targets.telegram.web], ['farcaster', targets.farcaster.web]]) {
     const parsed = new URL(link);
     assert.equal(parsed.searchParams.get('text'), text, name);
     assert.equal(parsed.searchParams.get('url') ?? parsed.searchParams.get('embeds[]'), SITE_URL, name);
   }
-  assert.ok(targets.telegram.web.startsWith('https://t.me/share/url?') && targets.telegram.app.startsWith('tg://msg_url?'));
-  assert.ok(targets.farcaster.web.startsWith('https://farcaster.xyz/~/compose?') && !targets.farcaster.app);
+  assert.ok(targets.telegram.web.startsWith('https://t.me/share/url?'));
+  assert.ok(targets.farcaster.web.startsWith('https://farcaster.xyz/~/compose?'));
   // Wallet apps: a phone with an injected wallet, or a wallet's own user agent. Desktop extensions keep the web pages.
   const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
   assert.equal(inWalletApp({ agent: iphone, coarse: true, ethereum: {} }), true);

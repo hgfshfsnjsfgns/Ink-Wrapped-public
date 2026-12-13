@@ -79,58 +79,44 @@ const shot = async (page, name) => {
   await page.setViewportSize({ width: 390, height: 844 });
 };
 
-async function walletIphone(browser) {
-  const { context, page, errors, text, sheet } = await openSheet(browser, 'metamask-iphone');
+// In a wallet's browser each network opens as a real link in a new tab, the way the user found works ("Or post on
+// x.com"), and the post is copied as well.
+async function walletPhone(browser, name, label) {
+  const { context, page, errors, text, sheet } = await openSheet(browser, name);
   try {
-    assert.match(await sheet.locator('.sheet-note').first().innerText(), /opens the X app/);
+    assert.match(await sheet.locator('.sheet-note').first().innerText(), /Post opens x\.com in a new tab/);
     assert.equal(await sheet.locator('.post-site').innerText(), `Check yours 👇 ${new URL(site).host}`);
-    for (const label of ['Copy post', 'Copy link']) assert.ok(await sheet.getByRole('button', { name: label }).isVisible(), label);
-    for (const label of ['Telegram', 'Farcaster']) assert.ok(await sheet.getByRole('link', { name: label }).isVisible(), label);
-    await shot(page, 'wallet-iphone');
-    // Post: copied with the site, then the X app is asked; the page stays, so the copy and x.com are offered.
-    await sheet.locator('[data-action="x"]').click();
-    assert.deepEqual(await copied(page), [full(text)]);
-    await page.locator('#share-web:not([hidden])').waitFor({ timeout: 5000 });
-    assert.match(await page.locator('#share-feedback').innerText(), /X did not open\? Your post is copied/);
-    const web = new URL(await page.locator('#share-web').getAttribute('href'));
-    assert.equal(web.host, 'x.com'); assert.equal(web.searchParams.get('text'), full(text)); assert.equal(web.searchParams.get('url'), null);
-    await shot(page, 'wallet-iphone-missed');
-    // Farcaster has no app link: its page opens, and the post is copied as well.
-    const [popup] = await Promise.all([context.waitForEvent('page'), sheet.locator('[data-action="farcaster"]').click()]);
-    await popup.waitForURL(/^https:\/\/farcaster\.xyz\//);
-    const cast = new URL(popup.url());
-    assert.equal(cast.host, 'farcaster.xyz'); assert.equal(cast.searchParams.get('text'), text); assert.equal(cast.searchParams.get('embeds[]'), site);
-    assert.equal((await copied(page)).length, 2);
-    assert.match(await page.locator('#share-feedback').innerText(), /copied, in case Farcaster asks/);
+    for (const item of ['Copy post', 'Copy link']) assert.ok(await sheet.getByRole('button', { name: item }).isVisible(), item);
+    for (const item of ['Telegram', 'Farcaster']) assert.ok(await sheet.getByRole('link', { name: item }).isVisible(), item);
+    assert.equal(await sheet.locator('#share-web').count(), 0);
+    await shot(page, name);
+    const checks = [['x', /^https:\/\/x\.com\//, url => url.pathname === '/intent/post' && url.searchParams.get('text') === full(text) && url.searchParams.get('url') === null],
+      ['telegram', /^https:\/\/t\.me\//, url => url.searchParams.get('url') === site && url.searchParams.get('text') === text],
+      ['farcaster', /^https:\/\/farcaster\.xyz\//, url => url.searchParams.get('text') === text && url.searchParams.get('embeds[]') === site]];
+    for (const [action, host, check] of checks) {
+      const link = sheet.locator(`[data-action="${action}"]`);
+      assert.equal(await link.evaluate(node => node.tagName), 'A');
+      const [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
+      await tab.waitForURL(host);
+      assert.ok(check(new URL(tab.url())), `${action}: ${tab.url()}`);
+      assert.equal(await link.getAttribute('target'), '_blank'); assert.equal(await link.getAttribute('rel'), 'noopener');
+      await tab.close();
+    }
+    // The recap stays where it was, no app link was asked, and the post was copied at each tap.
+    assert.ok(page.url().startsWith(origin)); assert.deepEqual(await page.evaluate(() => window.__frames), []);
+    assert.deepEqual(await copied(page), [full(text), full(text), full(text)]);
+    assert.match(await page.locator('#share-feedback').innerText(), /Your post is copied too/);
     // The phone's share panel gets the picture and the post with the site.
     await sheet.locator('[data-action="send"]').click();
     await page.waitForFunction(() => window.__shared.length === 1);
     const [shared] = await page.evaluate(() => window.__shared);
     assert.equal(shared.files, 1); assert.equal(shared.text, full(text));
     assert.deepEqual(errors, []);
-    console.log(`Passed ${engine} wallet browser on an iPhone`);
+    console.log(`Passed ${engine} wallet browser on ${label}`);
   } finally { await context.close(); }
 }
-
-async function walletAndroid(browser) {
-  const { context, page, errors, text, sheet } = await openSheet(browser, 'rabby-android');
-  try {
-    // Android: the app links go through a hidden frame, so an unknown link cannot replace the page.
-    await sheet.locator('[data-action="x"]').click();
-    await page.waitForFunction(() => window.__frames.length === 1);
-    const [x] = await page.evaluate(() => window.__frames);
-    assert.ok(x.startsWith('twitter://post?message='), x);
-    assert.equal(decodeURIComponent(x.slice('twitter://post?message='.length)), full(text));
-    await sheet.locator('[data-action="telegram"]').click();
-    await page.waitForFunction(() => window.__frames.length === 2);
-    const telegram = new URL((await page.evaluate(() => window.__frames))[1]);
-    assert.equal(telegram.protocol, 'tg:'); assert.equal(telegram.searchParams.get('url'), site); assert.equal(telegram.searchParams.get('text'), text);
-    assert.equal((await copied(page)).length, 2);
-    assert.ok(await page.locator('#story').isVisible());
-    assert.deepEqual(errors, []);
-    console.log(`Passed ${engine} wallet browser on Android`);
-  } finally { await context.close(); }
-}
+const walletIphone = browser => walletPhone(browser, 'metamask-iphone', 'an iPhone');
+const walletAndroid = browser => walletPhone(browser, 'rabby-android', 'Android');
 
 async function ordinaryPhone(browser) {
   const { context, page, errors, text, sheet } = await openSheet(browser, 'safari-iphone');

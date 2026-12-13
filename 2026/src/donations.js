@@ -1,6 +1,6 @@
 import { charities, charityById } from './charities.js';
 import { NETWORKS, collectionApi } from './collectible-ui.js';
-import { inWalletApp, openTarget, shareTargets, withSite } from './share.js';
+import { aimLink, copyText, inWalletApp, shareTargets, withSite } from './share.js';
 import { boardMessage } from './donor-message.js';
 import { connect, connected, findWallets, restore, walletApps } from './wallet.js';
 
@@ -79,11 +79,12 @@ form.addEventListener('submit', async event => {
   button.disabled = false;
 });
 feed.addEventListener('click', event => { const id = event.target.dataset?.id; if (id) void change('/remove', { id }, 'Removed.'); });
-// From a wallet's browser the X app opens with the post, which is also copied.
+// The X page of the post opens in a new tab, from a real link; in a wallet's browser the post is copied as well.
 $('spread').addEventListener('click', () => {
   const text = '🎗️ Every Ink Wrapped mint helps St. Jude fight childhood cancer.\n\n💯 100% of mint fees, sent by a contract nobody controls.\n🔍 The address, the money and the code are all public.';
-  const page = new URL('/2026/donations', location.origin).href, inApp = inWalletApp({ agent: navigator.userAgent, coarse: matchMedia('(pointer: coarse)').matches, ethereum: window.ethereum });
-  openTarget(shareTargets(text, page, 'See the proof 👉').x, { inApp, copy: withSite(text, page, 'See the proof 👉'), onMissed: () => { $('spread').textContent = 'Post copied'; } });
+  const page = new URL('/2026/donations', location.origin).href, call = 'See the proof 👉';
+  aimLink($('spread'), shareTargets(text, page, call).x.web);
+  if (inWalletApp({ agent: navigator.userAgent, coarse: matchMedia('(pointer: coarse)').matches, ethereum: window.ethereum })) void copyText(withSite(text, page, call));
 });
 async function load() {
   try { draw(await call()); } catch { feed.removeAttribute('aria-busy'); notice.textContent = 'The timeline is unavailable. Reload in a moment.'; }

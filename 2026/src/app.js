@@ -1,7 +1,7 @@
 import { YEAR, isAddress, isSystemAddress, shortAddress, demoReport } from './season.js';
 import { cardBlob, makeCard, saveBlob, FORMATS } from './card.js';
 import { causeLine, postFor, postLines } from './post.js';
-import { CALL, SITE_URL, copyText, inWalletApp, openTarget, shareTargets, withSite } from './share.js';
+import { CALL, SITE_URL, aimLink, copyText, inWalletApp, shareTargets, withSite } from './share.js';
 import { readTydro } from './tydro.js';
 import { fetchReport, readReport } from './api.js';
 import { getMemories, getDemoComparison } from './memories.js';
@@ -375,9 +375,8 @@ function drawShare() {
   if (!area) return;
   area.innerHTML = `<figure class="post"><figcaption><p id="post-text">${html(postText())}</p>${canShuffle() ? `<button type="button" class="icon-key" data-action="shuffle" aria-label="Another line" title="Another line">${icon('dice')}</button>` : ''}</figcaption><p class="post-site">${html(CALL)} ${html(new URL(SITE).host)}</p><div id="post-card" class="post-card"></div></figure>
     <div class="goo share-main"><a class="button solid" data-action="x" href="https://x.com/intent/post">${X}Post</a><button type="button" class="button" data-action="send">${sendLabel}</button></div>
-    ${walletApp() ? '<p class="sheet-note">Post opens the X app. Your post is copied too, ready to paste if X opens empty.</p>' : ''}
+    ${walletApp() ? '<p class="sheet-note">Post opens x.com in a new tab. Your post is copied too, ready to paste.</p>' : ''}
     <p id="share-feedback" role="status"></p>
-    <a id="share-web" class="text-button" target="_blank" rel="noopener" hidden></a>
     <div class="share-pair"><label for="share-moment">Card<select id="share-moment" ${edition.locked || moments.length === 1 ? 'disabled' : ''}>${moments.map(m => `<option value="${html(m.id)}" ${memory.id === m.id ? 'selected' : ''}>${html(m.label)}</option>`).join('')}</select></label>
     <fieldset class="format-picker"><legend>Image size</legend>${Object.entries(FORMATS).map(([key, spec]) => `<label><input type="radio" name="format" value="${key}" ${key === format ? 'checked' : ''}><span>${spec.label}</span></label>`).join('')}</fieldset></div>
     ${report.demo || report.hidden ? '' : `<button type="button" class="switch" role="switch" data-action="private" aria-checked="${hidden}">Hide my address</button><p class="sheet-note">${'<span class="who"><span>The card and its link show your address.</span><span>No address on the card or behind its link. Exact figures can still be matched onchain.</span></span>'}</p>`}
@@ -865,30 +864,17 @@ async function copyImage() {
 }
 
 const NETWORKS = { x: 'X', telegram: 'Telegram', farcaster: 'Farcaster' };
-/** Opens the post on a network. X gets the site, never the wallet or its recap: the post itself carries the figures. */
-function openShare(network) {
-  const text = postText(), target = shareTargets(text, SITE)[network], inApp = walletApp();
-  track('share.open', { network, inApp, format, moment: memory.id });
-  const via = openTarget(target, { inApp, copy: withSite(text, SITE), onMissed: () => offerWeb(network, target.web) });
-  if (inApp && via === 'web') say(`Your post is copied, in case ${NETWORKS[network]} asks for it.`);
-}
 /**
- * iOS and Android open the X or Telegram app only when someone taps a real link to x.com or t.me: a page opened by
- * script stays in the browser. So the link gets its address during the tap and the browser follows it, in the same tab
- * on a phone so the app can take it. A wallet's browser keeps such links to itself: there the app is asked directly.
+ * Opens the post on a network: X gets the site, never the wallet or its recap; the post itself carries the figures.
+ * The link gets its address during the tap and the browser follows it (see `aimLink`). In a wallet's browser the post
+ * is copied too, in case the network opens without it.
  */
 function followShare(link, network, event) {
-  if (walletApp() || link.tagName !== 'A') { event.preventDefault(); openShare(network); return; }
-  link.href = shareTargets(postText(), SITE)[network].web;
-  if (coarse.matches) link.removeAttribute('target'); else { link.target = '_blank'; link.rel = 'noopener'; }
-  track('share.open', { network, inApp: false, format, moment: memory.id, via: 'link' });
-}
-// The wallet may not open other apps: the copied post and the web page are still there.
-function offerWeb(network, web) {
-  const link = $('share-web');
-  if (!link) return;
-  say(`${NETWORKS[network]} did not open? Your post is copied: open the app and paste it.`);
-  link.href = web; link.textContent = `Or post on ${new URL(web).host}`; link.hidden = false;
+  const text = postText(), web = shareTargets(text, SITE)[network].web, inApp = walletApp();
+  if (link.tagName !== 'A') { event.preventDefault(); window.open(web, '_blank', 'noopener'); }
+  else aimLink(link, web, { newTab: inApp || !coarse.matches });
+  if (inApp) void copyText(withSite(text, SITE)).then(done => { if (done) say(`Your post is copied too, in case ${NETWORKS[network]} opens without it.`); });
+  track('share.open', { network, inApp, format, moment: memory.id, via: 'link' });
 }
 
 async function copyPost() {

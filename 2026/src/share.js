@@ -3,8 +3,7 @@
 
 export const SITE_URL = 'https://ink-wrapped.com/';
 
-// A wallet's browser opens x.com inside itself, where nobody is signed in to X. It hands app links to the phone instead:
-// MetaMask asks first, wallets built on React Native pass them straight through.
+// A wallet's browser does not open the X app from a link of its own making, but a real link to x.com in a new tab works.
 const WALLET_AGENTS = /MetaMaskMobile|CoinbaseWallet|CoinbaseBrowser|Trust\/|TrustWallet|Rabby|Phantom|OKApp|OKEx|Bitget|BitKeep|TokenPocket|imToken|Rainbow|Zerion|Uniswap|SafePal|Exodus|Backpack|Family/i;
 
 /** True in a phone's wallet app: its browser holds a wallet or names itself in the user agent. */
@@ -24,15 +23,15 @@ export const CALL = 'Check yours 👇';
 export const withSite = (text, site = SITE_URL, call = CALL) => `${text}\n\n${call ? `${call}${call.endsWith('👇') ? '\n' : ' '}` : ''}${site}`;
 
 /**
- * The same post on each network: `web` opens a page, `app` opens the installed app. X gets the link inside the text,
- * after the call, so it reads as the last line. Telegram and Farcaster show the link as a card of their own.
+ * The same post on each network, as the page that writes it. X gets the link inside the text, after the call, so it
+ * reads as the last line. Telegram and Farcaster show the link as a card of their own.
  */
 export function shareTargets(text, site = SITE_URL, call = CALL) {
   const x = new URL('https://x.com/intent/post');
   x.searchParams.set('text', withSite(text, site, call));
   return {
-    x: { web: x.href, app: `twitter://post?message=${encode(withSite(text, site, call))}` },
-    telegram: { web: `https://t.me/share/url?url=${encode(site)}&text=${encode(text)}`, app: `tg://msg_url?url=${encode(site)}&text=${encode(text)}` },
+    x: { web: x.href },
+    telegram: { web: `https://t.me/share/url?url=${encode(site)}&text=${encode(text)}` },
     farcaster: { web: `https://farcaster.xyz/~/compose?text=${encode(text)}&embeds[]=${encode(site)}` },
   };
 }
@@ -50,22 +49,11 @@ export async function copyText(text, doc = globalThis.document) {
 }
 
 /**
- * Opens one target. From a wallet's browser the post is copied during the tap, while the browser still allows it, then
- * the app is asked to open; `onMissed` runs if the page is still on screen a moment later. Elsewhere the web page opens.
+ * Points a tapped link at the network's page, and lets the browser follow it: only a real link reaches the X app or a
+ * signed-in x.com. In a new tab on a computer and in a wallet's browser (where it is the way that works); in the same
+ * tab on an ordinary phone, so iOS or Android can hand it to the app.
  */
-export function openTarget(target, { inApp = false, copy = '', onMissed = null, agent = navigator.userAgent } = {}) {
-  if (inApp && copy) void copyText(copy);
-  if (inApp && target.app) {
-    // Android shows an error page for an unknown link at the top, so it goes through a hidden frame there.
-    if (/Android/i.test(agent)) {
-      const frame = document.createElement('iframe');
-      frame.hidden = true; frame.src = target.app; document.body.append(frame);
-      setTimeout(() => frame.remove(), 3000);
-    } else location.href = target.app;
-    setTimeout(() => { if (document.visibilityState === 'visible') onMissed?.(); }, 1600);
-    return 'app';
-  }
-  const opened = window.open('about:blank', '_blank');
-  if (opened) { opened.opener = null; opened.location = target.web; } else location.href = target.web;
-  return 'web';
+export function aimLink(link, web, { newTab = true } = {}) {
+  link.href = web;
+  if (newTab) { link.target = '_blank'; link.rel = 'noopener'; } else { link.removeAttribute('target'); link.removeAttribute('rel'); }
 }
